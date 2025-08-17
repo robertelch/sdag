@@ -1,0 +1,144 @@
+<html>
+  <head>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+      :root {
+        --primary-color-rgb: 100, 181, 246;
+        --primary-color: #64b5f6;
+        --accent-color: #90caf9;
+        --text-color: #fff;
+        --bg-color: #121212;
+        --card-bg: rgba(30, 30, 30, 1);
+        --nav-bg: rgba(30, 30, 30, 0.8);
+        --shadow-color: rgba(0, 0, 0, 0.3);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="app" class="flex flex-col bg-[var(--bg-color)] min-h-screen text-[var(--text-color)]">
+      <!-- Tabs -->
+      <div class="p-4">
+        <button
+          @click="shutdown"
+          class="bg-red-600 text-white px-4 py-2 rounded hover:bg-red-800"
+        >
+          Shutdown Server
+        </button>
+      </div>
+      <div class="flex flex-row space-x-4 p-4 bg-[var(--nav-bg)] backdrop-blur-md shadow flex-wrap">
+        <button
+          v-for="site in Object.keys(data)"
+          :key="site"
+          @click="selectedSite = site"
+          :class="[
+            'px-4 py-2 rounded font-semibold ',
+            selectedSite === site
+              ? 'bg-[var(--primary-color)] text-black'
+              : 'bg-[var(--card-bg)] text-white hover:bg-[var(--accent-color)] hover:text-black'
+          ]"
+        >
+          {{ site }}
+        </button>
+      </div>
+
+      <!-- Site Content -->
+      <div v-if="selectedSite && data[selectedSite]" class="p-4">
+        <div class="bg-[var(--card-bg)] rounded-lg p-6 mx-auto max-h-[90vh] flex flex-col">
+            <h2 class="text-3xl text-[var(--primary-color)] mb-4">{{ selectedSite }}</h2>
+
+            <div class="mb-2"><strong>Scraped Pages:</strong> {{ data[selectedSite].total_pages }}</div>
+            <div class="mb-2"><strong>Current Page:</strong> {{ data[selectedSite].current_page }}</div>
+            <div class="mb-2"><strong>Scraped Manga:</strong> {{ data[selectedSite].scraped_manga }}</div>
+            <div class="mb-2"><strong>Queued Manga:</strong> {{ data[selectedSite].queued_manga }}</div>
+
+            <!-- Flexible message box that grows to fill leftover space -->
+            <div class="flex-grow overflow-y-auto space-y-2">
+            <div
+                v-for="(message, idx) in data[selectedSite].messages"
+                :key="idx"
+                :class="[
+                'p-2 rounded text-white',
+                message.severity === 0
+                    ? 'bg-green-500'
+                    : message.severity === 1
+                    ? 'bg-orange-500'
+                    : 'bg-red-500'
+                ]"
+            >
+                {{ message.content }}
+            </div>
+            </div>
+        </div>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      const { createApp, ref } = Vue;
+
+      createApp({
+        setup() {
+          const ws = new WebSocket("ws://" + location.host + "/ws");
+          const data = ref({});
+          const selectedSite = ref(null);
+
+          ws.onmessage = function (event) {
+            const res = JSON.parse(event.data);
+            console.log(res);
+
+            if (res.message_type == "message") {
+              if (!data.value[res.site]) {
+                data.value[res.site] = {
+                  scraped_pages: 0,
+                  failed_pages: 0,
+                  scraped_manga: 0,
+                  pending_manga: 0,
+                  working_nodes: 0,
+                  messages: []
+                };
+              }
+              data.value[res.site].messages.push({
+                content: res.content,
+                severity: res.severity
+              });
+            } else if (res.message_type == "site_update") {
+              for (const site in res.content) {
+                if (data.value[site]) {
+                  for (const key in res.content[site]) {
+                    if (key in data.value[site]) {
+                      data.value[site][key] = res.content[site][key];
+                    }
+                  }
+                } else {
+                  data.value[site] = res.content[site];
+                  data.value[site].messages = [];
+                }
+              }
+            }
+
+            // Auto-select the first site if none selected
+            if (!selectedSite.value && Object.keys(data.value).length > 0) {
+              selectedSite.value = Object.keys(data.value)[0];
+            }
+
+            console.log(data.value);
+
+          };
+            const shutdown = () => {
+              fetch("/shutdown", { method: "POST" })
+                .then(res => res.json())
+                .then(data => {
+                  console.log("Shutdown requested:", data);
+                });
+            }
+          return {
+            data,
+            selectedSite,
+            shutdown
+          };
+        }
+      }).mount("#app");
+    </script>
+  </body>
+</html>

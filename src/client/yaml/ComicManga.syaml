@@ -1,0 +1,30 @@
+site: "ComicManga"
+
+page_request_kwargs:
+  url: "https://comicmanga.cc/library/all/all/latest/{page}?include_adult=true"
+  method: "GET"
+
+§page_scrape: //a[@target = '_self']~@href/split_and_index('/',-1)
+
+max_page_length: 20
+
+manga_request_kwargs:
+  url: "https://comicmanga.cc/comic/{identifier}"
+  method: "GET"
+
+§manga_tag: //div[contains(@class, 'genres')]/div[contains(@class,'items')]/a~text
+
+manga_staff: "None"
+
+§manga_title: //h1~text
+
+§chapter_tag_xpath: //a[contains(@class, 'btn-chapter')]
+
+§chapter_identifier: .~@href/extract_segments(-3,'/')
+
+§chapter_raw_string: .~text
+
+chapter_time: "None"
+
+chapter_language: "en"
+

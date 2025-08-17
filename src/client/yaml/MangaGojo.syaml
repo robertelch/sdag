@@ -1,0 +1,30 @@
+site: "MangaGojo"
+
+page_request_kwargs:
+  url: "https://mangagojo.com/manga/?page={page}"
+  method: "GET"
+
+§page_scrape: //div[contains(@class, 'bsx')]/a[1]~@href/split_and_index('/',-2)
+
+max_page_length: 30
+
+manga_request_kwargs:
+  url: "https://mangagojo.com/manga/{identifier}"
+  method: "GET"
+
+§manga_tag: //a[@rel = 'tag']~text
+
+§manga_staff: //div[contains(@class, 'imptdt') and contains(., 'Author')]/i[1]~text/split(',')
+
+§manga_title: //h1[contains(@class, 'entry-title')]~text
+
+§chapter_tag_xpath: //div[@id = 'chapterlist']/ul/li[@data-num]
+
+§chapter_identifier: .//a~@href/split_and_index('/',-2)
+
+§chapter_raw_string: .//span[contains(@class, 'chapternum')]~text
+
+§chapter_time: .//span[contains(@class, 'chapterdate')]~text
+
+chapter_language: "en"
+

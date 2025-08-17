@@ -1,0 +1,15 @@
+dacite
+msgpack
+websockets
+asyncio
+cloudscraper
+requests
+tortoise-orm
+pydantic
+asyncpg
+regex
+fastapi
+uvicorn
+git+https://github.com/robertelch/XMR.git
+playwright
+tldextract

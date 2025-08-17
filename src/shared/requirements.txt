@@ -1,0 +1,4 @@
+asyncio
+cloudscraper
+requests
+git+https://github.com/robertelch/XMR.git

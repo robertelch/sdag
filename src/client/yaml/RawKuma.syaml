@@ -1,0 +1,30 @@
+site: "RawKuma"
+
+page_request_kwargs:
+  url: "https://rawkuma.net/manga/?page={page}"
+  method: "GET"
+
+§page_scrape: //div[contains(@class, 'bsx')]/a~@href/split_and_index('/',-2)
+
+max_page_length: 54
+
+manga_request_kwargs:
+  url: "https://rawkuma.net/manga/{identifier}"
+  method: "GET"
+
+§manga_tag: //soan[contains(@class, 'mgen')]/a~text
+
+§manga_staff: //b[contains(., 'Author')]/../span~text/split('/')
+
+§manga_title: //b[contains(., 'Alternative Titles')]/../span | //h1~text/split(',')
+
+§chapter_tag_xpath: //div[contains(@class, 'eph-num')]
+
+§chapter_identifier: ./a~@href/split_and_index('/',-2)
+
+§chapter_raw_string: .//span[contains(@class, 'chapternum')]~text
+
+§chapter_time: .//span[contains(@class, 'chapterdate')]~text
+
+chapter_language: "jp"
+

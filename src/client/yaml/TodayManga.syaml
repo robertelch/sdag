@@ -1,0 +1,30 @@
+site: "TodayManga"
+
+page_request_kwargs:
+  url: "https://todaymanga.com/category/most-popular?page={page}"
+  method: "GET"
+
+§page_scrape: //img[@loading = "lazy"]/..~@href/split_and_index('/',-1)
+
+max_page_length: 18
+
+manga_request_kwargs:
+  url: "https://todaymanga.com/book/{identifier}/chapter-list"
+  method: "GET"
+
+§manga_tag: //a[contains(@class, 'tag-item')]~text
+
+§manga_staff: //div[contains(@class, 'authors')]//h2~text
+
+§manga_title: //h1~text
+
+§chapter_tag_xpath: //ul[contains(@class, 'chapters-list')]/li
+
+§chapter_identifier: .//a~@href/split_and_index('/',-1)
+
+§chapter_raw_string: .//a~text
+
+§chapter_time: ./p~text
+
+chapter_language: "en"
+

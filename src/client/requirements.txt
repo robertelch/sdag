@@ -1,0 +1,14 @@
+asyncio
+msgpack
+dacite
+websockets
+requests
+beautifulsoup4
+cloudscraper
+lxml
+dateparser
+git+https://github.com/robertelch/XMR.git
+playwright
+lark
+pyaml
+tldextract

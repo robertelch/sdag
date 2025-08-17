@@ -1,0 +1,44 @@
+services:
+  db:
+    image: postgres:15
+    container_name: manga_scraper_db
+    restart: always
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: scraped
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: micr
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+
+  central_node:
+    build:
+      context: ./src/central
+      dockerfile: Dockerfile
+    container_name: central_node
+    depends_on:
+      - db
+    volumes:
+      - ./data:/app/data
+      - ./src/shared:/app/shared  # Mount shared volume into the app
+    ports:
+      - "8765:8765"  # Optional
+      - "8000:8000"
+
+  connected_node:
+    build:
+      context: ./src/client
+      dockerfile: Dockerfile
+    container_name: connected_node
+    depends_on:
+      - central_node
+    volumes:
+      - ./src/shared:/app/shared  # Mount same shared volume
+    ports:
+      - "8001:8001"  # Optional
+
+volumes:
+  postgres_data:
+  shared:

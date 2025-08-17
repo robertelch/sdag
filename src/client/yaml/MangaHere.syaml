@@ -1,0 +1,30 @@
+site: "MangaHere"
+
+page_request_kwargs:
+  url: "https://www.mangahere.cc/directory/{page}.htm"
+  method: "GET"
+
+§page_scrape: //img[contains(@class, 'manga-list-1-cover')]/..~@href/split_and_index('/',-2)
+
+max_page_length: 70
+
+manga_request_kwargs:
+  url: "https://www.mangahere.cc/manga/{identifier}"
+  method: "GET"
+
+§manga_tag: //p[contains(@class, 'detail-info-right-tag-list')]/a~text
+
+§manga_staff: //p[contains(@class, 'detail-info-right-say')]/a~text
+
+§manga_title: //span[contains(@class, 'detail-info-right-title-font')]~text
+
+§chapter_tag_xpath: //div[contains(@class, 'detail-main-list-main')]/../..
+
+§chapter_identifier: ./a~@href/split_and_index('/',-2)
+
+§chapter_raw_string: .//p[contains(@class, 'title3')]~text
+
+§chapter_time: .//p[contains(@class, 'title2')]~text
+
+chapter_language: "en"
+

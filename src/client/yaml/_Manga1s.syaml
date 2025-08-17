@@ -1,0 +1,30 @@
+site: "Manga1s"
+
+page_request_kwargs:
+  url: "https://manga1s.com/top-rate/{page}"
+  method: "GET"
+
+§page_scrape: //div[contains(@class, 'novel-item')]//div[contains(@class, 'novel-thumbnail-image')]//a[1]~@href/split_and_index('/',-1)
+
+max_page_length: 24
+
+manga_request_kwargs:
+  url: "https://manga1s.com/manga/{identifier}"
+  method: "GET"
+
+§manga_tag: //span[contains(@class, 'cate-item')]~text
+
+§manga_staff: //div[contains(@class, 'novel-authors')]//a~text
+
+§manga_title: //h1[@itemprop = 'name'] | //div[contains(@class, 'novel-authors')]/following-sibling::div[1]/span~text/split(',')
+
+§chapter_tag_xpath: //div[contains(@class, 'chapter-wrap')]
+
+§chapter_identifier: .//a~@href/split_and_index('/',-1)
+
+§chapter_raw_string: .~text
+
+chapter_time: "None"
+
+chapter_language: "en"
+
